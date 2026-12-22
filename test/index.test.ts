@@ -172,6 +172,21 @@ describe("relay worker", () => {
     );
   });
 
+  it("forwards the RFC 9207 issuer on the OAuth callback", async () => {
+    const target = "https://vscode.dev/redirect?x=1";
+    const request = new Request(
+      `https://relay.example/oauth/callback?target=${encodeURIComponent(target)}&code=abc&state=s&iss=${encodeURIComponent("https://mcp.notion.com")}`,
+      { headers: { Origin: "https://vscode.dev" } },
+    );
+
+    const response = await relay.fetch(request, env);
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("Location")).toBe(
+      `${target}&code=abc&state=s&iss=${encodeURIComponent("https://mcp.notion.com")}`,
+    );
+  });
+
   it("redirects a path-encoded OAuth callback target", async () => {
     const target = "https://vscode.dev/redirect?vscode-reqid=2&vscode-path=%2Fmcp-oauth-callback";
     const token = Buffer.from(target, "utf8").toString("base64url");
