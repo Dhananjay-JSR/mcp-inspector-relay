@@ -185,8 +185,8 @@ async function proxyMessage(
 
 /**
  * Receives the authorization redirect at a stable HTTPS URL and forwards the
- * code/state to the VS Code URI handler. This avoids authorization servers
- * that reject the editor's ephemeral callback URL.
+ * code/state and RFC 9207 issuer to the VS Code URI handler. This avoids
+ * authorization servers that reject the editor's ephemeral callback URL.
  */
 const OAUTH_CALLBACK_PATH = "/oauth/callback";
 
@@ -219,7 +219,7 @@ function oauthCallbackResponse(relayUrl: URL, env: Env, headers: Headers): Respo
   }
 
   const url = new URL(target);
-  for (const name of ["code", "state", "error", "error_description"]) {
+  for (const name of ["code", "state", "error", "error_description", "iss"]) {
     const value = relayUrl.searchParams.get(name);
     if (value !== null) {
       url.searchParams.set(name, value);
